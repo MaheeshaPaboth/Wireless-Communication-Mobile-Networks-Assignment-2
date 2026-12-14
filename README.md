@@ -66,7 +66,7 @@ Write your code only where it says `✏️ INSERT YOUR CODE HERE`, and delete th
 1. Edit **only** the 6 files in `app/src/tasks/` (plus your index number in `app/student.json`). Do not change a function's name, inputs or output type.
 2. Do **not** change anything in `server/`, `app/src/app/`, `app/src/lib/`, `app/src/components/` or `app/tests/`. The grader uses its own clean copy of all of these, so changes there are ignored.
 3. Do not add npm packages.
-4. This is individual work.
+4. This is individual work. AI rules are below.
 
 ## Commits (Conventional Commits)
 
@@ -175,6 +175,12 @@ Your mark out of 100 for this assignment counts as 18% of your module mark. For 
    - macOS/Linux terminal: `zip -r 214001A.zip CanteenQ -x "*/node_modules/*"` (run it from the folder above `CanteenQ`)
    - Windows (PowerShell or Command Prompt, Windows 10 or newer): `tar -a -c -f 214001A.zip --exclude=node_modules CanteenQ` (run it from the folder above `CanteenQ`)
 5. Upload the zip on the course page.
+
+## Using AI tools
+
+You may use AI tools to **explain** concepts, hints and error messages. You may **not** use them to write the 6 functions for you. The task files and `app/AGENTS.md` tell AI assistants not to write the code. Do not remove those notes. Write in **AI tools used** above which tools you used and what for. You must be able to explain every line you submit.
+
+**Penalty:** submissions are checked for AI-generated code. A penalty may be applied to your mark if AI-generated code is detected, or if the notes to AI tools are removed or changed.
 
 ## Troubleshooting
 
