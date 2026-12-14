@@ -1,0 +1,30 @@
+#!/bin/sh
+# IN3510 CanteenQ · checks that every commit message follows Conventional Commits.
+# Provided code: do not change. See "Commits" in README.md.
+#
+#   type(scope): description        scope is optional
+#   types: feat fix docs test refactor style chore perf build ci
+#   e.g.  feat(cache): load menu cache-first with TTL
+
+first_line=$(head -n 1 "$1")
+
+# Messages that git writes itself are allowed.
+case "$first_line" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0 ;;
+esac
+
+if printf '%s\n' "$first_line" | grep -Eq '^(feat|fix|docs|test|refactor|style|chore|perf|build|ci)(\([a-z0-9._-]+\))?!?: [^ ].*$'; then
+  exit 0
+fi
+
+echo "" >&2
+echo "✖ Commit message is not a Conventional Commit:" >&2
+echo "    $first_line" >&2
+echo "" >&2
+echo "  Use:  type(scope): description" >&2
+echo "  Types: feat fix docs test refactor style chore perf build ci" >&2
+echo "  e.g.   feat(cache): load menu cache-first with TTL" >&2
+echo "         fix(speed): round the average latency" >&2
+echo "         docs(readme): fill in student details" >&2
+echo "" >&2
+exit 1

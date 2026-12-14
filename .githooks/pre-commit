@@ -1,0 +1,6 @@
+#!/bin/sh
+# IN3510 CanteenQ · before each commit, copies your index number from app/student.json
+# into README.md. Provided code: do not change. It never stops a commit.
+command -v node >/dev/null 2>&1 || exit 0
+node "$(git rev-parse --show-toplevel)/.githooks/sync-readme.js" || true
+exit 0

@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- CanteenQ kitchen page · IN3510 Assignment 2 · DO NOT MODIFY -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CanteenQ · Kitchen</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; background: #fff7ed; color: #1c1917; }
+      header { background: #ea580c; color: #fff; padding: 12px 20px; }
+      main { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px; }
+      section { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px #0002; }
+      h2 { margin-top: 0; font-size: 18px; }
+      .order { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee; }
+      .order b { width: 52px; }
+      .order span { flex: 1; }
+      .ready { color: #15803d; font-weight: 600; }
+      .who { width: 80px; color: #78716c; }
+      button { border: 0; border-radius: 6px; padding: 6px 10px; background: #fed7aa; cursor: pointer; }
+      #log { height: 320px; overflow-y: auto; border: 1px solid #eee; border-radius: 6px; padding: 8px; }
+      .kitchen { color: #c2410c; }
+      form { display: flex; gap: 8px; margin-top: 8px; }
+      input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+      @media (max-width: 700px) { main { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <header><strong>CanteenQ Kitchen</strong> · staff page</header>
+    <main>
+      <section>
+        <h2>Orders</h2>
+        <div id="orders">No orders yet.</div>
+      </section>
+      <section>
+        <h2>Chat with students <small id="wsState">(connecting…)</small></h2>
+        <div id="log"></div>
+        <form id="form"><input id="text" placeholder="Reply as the kitchen" autocomplete="off" /><button>Send</button></form>
+      </section>
+    </main>
+    <script>
+      const ordersEl = document.getElementById('orders');
+      async function post(url, body) {
+        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) });
+        loadOrders();
+      }
+      async function loadOrders() {
+        const list = await (await fetch('/orders')).json();
+        if (list.length === 0) { ordersEl.textContent = 'No orders yet.'; return; }
+        ordersEl.innerHTML = '';
+        for (const o of list) {
+          const row = document.createElement('div');
+          row.className = 'order';
+          const state = o.status === 'ready' ? '<span class="ready">Ready</span>' : `<span>${o.secondsLeft}s left</span>`;
+          row.innerHTML = `<b>${o.id}</b><span>${o.item.emoji} ${o.item.name}</span><small class="who"></small>${state}`;
+          row.querySelector('.who').textContent = o.user ?? 'no index';
+          const add = document.createElement('button');
+          add.textContent = '+30 s';
+          add.onclick = () => post(`/orders/${o.id}/add`, { seconds: 30 });
+          const ready = document.createElement('button');
+          ready.textContent = 'Ready now';
+          ready.onclick = () => post(`/orders/${o.id}/ready`);
+          row.append(add, ready);
+          ordersEl.append(row);
+        }
+      }
+      loadOrders();
+      setInterval(loadOrders, 1000);
+
+      const log = document.getElementById('log');
+      const wsState = document.getElementById('wsState');
+      let ws;
+      function connect() {
+        ws = new WebSocket(`${location.origin.replace(/^http/, 'ws')}/chat?role=kitchen`);
+        ws.onopen = () => { wsState.textContent = '(connected)'; log.innerHTML = ''; };
+        ws.onclose = () => { wsState.textContent = '(reconnecting…)'; setTimeout(connect, 2000); };
+        ws.onmessage = (e) => {
+          const m = JSON.parse(e.data);
+          const p = document.createElement('div');
+          p.className = m.from;
+          p.textContent = `${m.from === 'kitchen' ? 'Kitchen' : m.user ?? 'Student (no index)'}: ${m.text}`;
+          log.append(p);
+          log.scrollTop = log.scrollHeight;
+        };
+      }
+      connect();
+      document.getElementById('form').onsubmit = (e) => {
+        e.preventDefault();
+        const input = document.getElementById('text');
+        if (input.value.trim() && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'chat', text: input.value }));
+        input.value = '';
+      };
+    </script>
+  </body>
+</html>
